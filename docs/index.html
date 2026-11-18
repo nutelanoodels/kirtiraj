@@ -2028,8 +2028,16 @@
                     <label>Delivery option <span aria-hidden="true">*</span></label>
                     <div class="delivery-options" role="radiogroup" aria-label="Delivery option">
                         <label class="delivery-option">
-                            <input type="radio" name="deliveryOption" value="porter" checked />
+                            <input type="radio" name="deliveryOption" value="home_delivery" />
+                            <span><strong>Home delivery</strong><small>Within 10 km of Gota · Free delivery · Minimum order ₹500</small></span>
+                        </label>
+                        <label class="delivery-option">
+                            <input type="radio" name="deliveryOption" value="porter" />
                             <span><strong>Porter</strong><small>Within Ahmedabad · Charges apply</small></span>
+                        </label>
+                        <label class="delivery-option">
+                            <input type="radio" name="deliveryOption" value="courier" />
+                            <span><strong>Courier</strong><small>Within India · Charges apply</small></span>
                         </label>
                     </div>
                 </div>
@@ -2638,8 +2646,10 @@
                     document.getElementById("oAddress").value = data.address || "";
 
                     // Pre-select delivery option
-                    const porterRadio = document.querySelector('input[name="deliveryOption"][value="porter"]');
-                    if (porterRadio) porterRadio.checked = true;
+                    if (data.delivery_option) {
+                        const radio = document.querySelector(`input[name="deliveryOption"][value="${data.delivery_option}"]`);
+                        if (radio) radio.checked = true;
+                    }
 
                     // Show welcome banner
                     document.getElementById("welcomeName").textContent = `Welcome back, ${data.name}! 👋`;
@@ -2648,8 +2658,7 @@
                     // New customer — clear fields
                     document.getElementById("oName").value = "";
                     document.getElementById("oAddress").value = "";
-                    const porterRadio = document.querySelector('input[name="deliveryOption"][value="porter"]');
-                    if (porterRadio) porterRadio.checked = true;
+                    document.querySelectorAll('input[name="deliveryOption"]').forEach(r => r.checked = false);
                     document.getElementById("welcomeBanner").classList.remove("show");
                 }
             } catch (err) {
@@ -2657,8 +2666,6 @@
                 // On network error, just continue with blank form
                 document.getElementById("oName").value = "";
                 document.getElementById("oAddress").value = "";
-                const porterRadio = document.querySelector('input[name="deliveryOption"][value="porter"]');
-                if (porterRadio) porterRadio.checked = true;
             }
 
             btn.disabled = false;
@@ -2680,6 +2687,10 @@
             const selectedDelivery = document.querySelector('input[name="deliveryOption"]:checked');
             const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
             if (!name || !phone || !address || !selectedDelivery) { showToast("⚠️ Fill all fields and select a delivery option"); return; }
+            if (selectedDelivery.value === "home_delivery" && total < 500) {
+                showToast("⚠️ Home delivery requires a minimum order of ₹500");
+                return;
+            }
 
             const btn = document.getElementById("orderBtn");
             btn.disabled = true; btn.textContent = "Processing...";
@@ -2720,8 +2731,7 @@
             updateCartBadge();
             document.getElementById("oPhoneStep1").value = "";
             ["oName", "oPhone", "oAddress"].forEach(id => document.getElementById(id).value = "");
-            const porterRadio = document.querySelector('input[name="deliveryOption"][value="porter"]');
-            if (porterRadio) porterRadio.checked = true;
+            document.querySelectorAll('input[name="deliveryOption"]').forEach(input => input.checked = false);
             hide("orderOverlay");
             show("successOverlay");
 
