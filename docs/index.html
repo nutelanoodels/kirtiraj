@@ -2028,10 +2028,6 @@
                     <label>Delivery option <span aria-hidden="true">*</span></label>
                     <div class="delivery-options" role="radiogroup" aria-label="Delivery option">
                         <label class="delivery-option">
-                            <input type="radio" name="deliveryOption" value="home_delivery" />
-                            <span><strong>Home delivery</strong><small>Within 10 km of Gota · Free delivery · Minimum order ₹500</small></span>
-                        </label>
-                        <label class="delivery-option">
                             <input type="radio" name="deliveryOption" value="porter" />
                             <span><strong>Porter</strong><small>Within Ahmedabad · Charges apply</small></span>
                         </label>
@@ -2646,6 +2642,7 @@
                     document.getElementById("oAddress").value = data.address || "";
 
                     // Pre-select delivery option
+                    document.querySelectorAll('input[name="deliveryOption"]').forEach(r => r.checked = false);
                     if (data.delivery_option) {
                         const radio = document.querySelector(`input[name="deliveryOption"][value="${data.delivery_option}"]`);
                         if (radio) radio.checked = true;
@@ -2685,12 +2682,7 @@
             const phone = document.getElementById("oPhone").value.trim();
             const address = document.getElementById("oAddress").value.trim();
             const selectedDelivery = document.querySelector('input[name="deliveryOption"]:checked');
-            const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
             if (!name || !phone || !address || !selectedDelivery) { showToast("⚠️ Fill all fields and select a delivery option"); return; }
-            if (selectedDelivery.value === "home_delivery" && total < 500) {
-                showToast("⚠️ Home delivery requires a minimum order of ₹500");
-                return;
-            }
 
             const btn = document.getElementById("orderBtn");
             btn.disabled = true; btn.textContent = "Processing...";
